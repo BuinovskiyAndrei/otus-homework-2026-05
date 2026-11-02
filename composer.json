@@ -1,0 +1,14 @@
+{
+    "name": "otus/hw-11-redis",
+    "description": "HW-11: event matching with Redis",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "predis/predis": "^2.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
