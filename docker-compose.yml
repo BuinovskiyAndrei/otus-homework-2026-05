@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      BOOKS_DSN: pgsql:host=postgres;port=5432;dbname=books_db
+      BOOKS_DB_USER: user
+      BOOKS_DB_PASSWORD: password
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17
+    container_name: hw12_books_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: books_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - hw12_postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U user -d books_db']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  hw12_postgres_data:
