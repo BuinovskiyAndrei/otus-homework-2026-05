@@ -99,12 +99,15 @@ final class RedisEventStorage implements EventStorageInterface
     }
 
     /**
+     * @param array<string, mixed> $params
      * @return list<string>
      */
     private function resolveCandidateIds(array $params): array
     {
+        $noCond = $this->memberIds(self::NO_COND_KEY);
+
         if ($params === []) {
-            return $this->normalizeIdList($this->redis->smembers(self::IDS_KEY));
+            return $noCond;
         }
 
         $indexKeys = [];
@@ -116,16 +119,23 @@ final class RedisEventStorage implements EventStorageInterface
         }
 
         if ($indexKeys === []) {
-            return $this->normalizeIdList($this->redis->smembers(self::IDS_KEY));
+            return $noCond;
         }
 
-        $intersection = $this->redis->sinter($indexKeys);
-        $intersection = is_array($intersection) ? $intersection : [];
+        $union = $this->redis->sunion($indexKeys);
+        $union = is_array($union) ? $union : [];
 
-        $noCond = $this->redis->smembers(self::NO_COND_KEY);
-        $noCond = is_array($noCond) ? $noCond : [];
+        return $this->normalizeIdList(array_values(array_unique([...$union, ...$noCond])));
+    }
 
-        return $this->normalizeIdList(array_values(array_unique([...$intersection, ...$noCond])));
+    /**
+     * @return list<string>
+     */
+    private function memberIds(string $key): array
+    {
+        $ids = $this->redis->smembers($key);
+
+        return $this->normalizeIdList(is_array($ids) ? $ids : []);
     }
 
   /**

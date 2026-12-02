@@ -6,7 +6,6 @@ namespace App\Application;
 
 use App\Domain\StoredEvent;
 use App\Storage\EventStorageInterface;
-use App\Storage\RedisEventStorage;
 
 final class EventRegistry
 {
@@ -31,19 +30,14 @@ final class EventRegistry
             throw new \InvalidArgumentException('Ожидается JSON-массив событий');
         }
 
-        $storage = $this->storage;
-        if (!$storage instanceof RedisEventStorage) {
-            throw new \LogicException('addFromFile требует RedisEventStorage для выдачи id');
-        }
-
         $count = 0;
         foreach ($items as $item) {
             if (!is_array($item)) {
                 continue;
             }
 
-            $id = $storage->nextId();
-            $storage->add(StoredEvent::fromArray($id, $item));
+            $id = $this->storage->nextId();
+            $this->storage->add(StoredEvent::fromArray($id, $item));
             ++$count;
         }
 

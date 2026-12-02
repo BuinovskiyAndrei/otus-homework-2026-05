@@ -8,6 +8,9 @@ use App\Domain\StoredEvent;
 
 interface EventStorageInterface
 {
+    //Следующий идентификатор события. Способ генерации определяет хранилище.
+    public function nextId(): int;
+
     public function add(StoredEvent $event): void;
 
   /**
